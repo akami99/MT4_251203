@@ -35,6 +35,7 @@
     <ClCompile Include="Math\Matrix\MatrixGenerators.cpp">
       <Filter>Math\Matrix</Filter>
     </ClCompile>
+    <ClCompile Include="DebugRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\KamataEngine\DirectXGame\audio\Audio.h">
@@ -127,5 +128,6 @@
     <ClInclude Include="Math\Matrix\MatrixGenerators.h">
       <Filter>Math\Matrix</Filter>
     </ClInclude>
+    <ClInclude Include="DebugRenderer.h" />
   </ItemGroup>
 </Project>

@@ -9,6 +9,13 @@ namespace MathGenerators {
 	/// <returns>単位行列</returns>
 	Matrix4x4 MakeIdentity4x4();
 
+	/// <summary>
+	/// 転置関数
+	/// </summary>
+	/// <param name="matrix">行列</param>
+	/// <returns>転置</returns>
+	Matrix4x4 MakeTransposeMatrix4x4(const Matrix4x4& matrix);
+
 	// 回転行列の生成
 
 	/// <summary>

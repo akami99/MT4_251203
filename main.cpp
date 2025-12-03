@@ -1,6 +1,18 @@
 #include <Novice.h>
+#include <cmath>
+
+#include "Math/MathTypes.h"
+#include "Math/Functions/MathUtils.h"
+#include "Math/Matrix/MatrixGenerators.h"
+#include "DebugRenderer.h"
+
+using namespace MathUtils;
+using namespace MathGenerators;
 
 const char kWindowTitle[] = "LE2B_01_アカミネ_レン";
+
+// 任意軸回転行列の作成関数
+Matrix4x4 MakeRotateAxisAngle(const Vector3& axis, float angle);
 
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -11,6 +23,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// キー入力結果を受け取る箱
 	char keys[256] = {0};
 	char preKeys[256] = {0};
+
+	Vector3 axis = Normalize({ 1.0f, 1.0f, 1.0f });
+	float angle = 0.44f;
+
 
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
@@ -25,6 +41,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/// ↓更新処理ここから
 		///
 
+		Matrix4x4 rotateMatrix = MakeRotateAxisAngle(axis, angle);
+		
 		///
 		/// ↑更新処理ここまで
 		///
@@ -33,6 +51,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/// ↓描画処理ここから
 		///
 
+		MatrixScreenPrintf(0, 0, rotateMatrix, "rotateMatrix");
+		
 		///
 		/// ↑描画処理ここまで
 		///
@@ -49,4 +69,59 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// ライブラリの終了
 	Novice::Finalize();
 	return 0;
+}
+
+// 任意軸回転行列の作成関数
+Matrix4x4 MakeRotateAxisAngle(const Vector3& axis, float angle) {
+	float cosAngle = std::cosf(angle);
+	float sinAngle = std::sinf(angle);
+	float oneMinusCos = 1.0f - cosAngle; // 1 - cos(angle)
+
+	// 投影行列の計算
+	Matrix4x4 projection{};
+	// 第3列目までを設定
+	projection.m[0][0] = axis.x * axis.x;
+	projection.m[0][1] = axis.x * axis.y;
+	projection.m[0][2] = axis.x * axis.z;
+
+	projection.m[1][0] = axis.y * axis.x;
+	projection.m[1][1] = axis.y * axis.y;
+	projection.m[1][2] = axis.y * axis.z;
+
+	projection.m[2][0] = axis.z * axis.x;
+	projection.m[2][1] = axis.z * axis.y;
+	projection.m[2][2] = axis.z * axis.z;
+
+	// 4行4列目は単位行列のまま
+	projection.m[3][3] = 1.0f;
+
+	// 外積行列の計算
+	Matrix4x4 crossProduct{};
+	// 第3列目までを設定
+	crossProduct.m[0][1] = -axis.z;
+	crossProduct.m[0][2] = axis.y;
+	crossProduct.m[1][0] = axis.z;
+	crossProduct.m[1][2] = -axis.x;
+	crossProduct.m[2][0] = -axis.y;
+	crossProduct.m[2][1] = axis.x;
+	// 4行4列目は0のまま
+
+	// 各項をスカラー倍して合成
+
+	// cos(angle) * I の計算
+	Matrix4x4 scaleI = MakeIdentity4x4();
+	scaleI = Multiply(cosAngle, scaleI); // I を cos(angle) 倍する
+
+	// (1 - cos(angle)) * (a a^T) の計算
+	Matrix4x4 scaledProjection = Multiply(oneMinusCos, projection);
+
+	// sin(angle) * (a x) の計算
+	Matrix4x4 scaledCrossProduct = Multiply(sinAngle, crossProduct);
+
+	// 最終的な回転行列 R = (cos * I) + ((1 - cos) * a a^T) + (sin * a x)
+	Matrix4x4 result = Add(scaleI, scaledProjection);
+	result = Add(result, scaledCrossProduct);
+	Matrix4x4 finalMatrix = MakeTransposeMatrix4x4(result);
+
+	return finalMatrix;
 }

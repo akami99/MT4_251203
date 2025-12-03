@@ -21,6 +21,18 @@ namespace MathGenerators {
 		return result;
 	}
 
+	// 転置関数
+	Matrix4x4 MakeTransposeMatrix4x4(const Matrix4x4& matrix) {
+		Matrix4x4 result{};
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				// [i][j] と [j][i] を入れ替える
+				result.m[i][j] = matrix.m[j][i];
+			}
+		}
+		return result;
+	}
+
 	// 回転行列の生成
 
 	// X軸回転行列
