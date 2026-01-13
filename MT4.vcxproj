@@ -164,6 +164,7 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Math\Functions\MathUtils.cpp" />
     <ClCompile Include="Math\Matrix\MatrixGenerators.cpp" />
+    <ClCompile Include="Math\Quaternion\Quaternion.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\DirectXGame\3d\Camera.h" />
@@ -197,6 +198,7 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
     <ClInclude Include="Math\Functions\MathUtils.h" />
     <ClInclude Include="Math\MathTypes.h" />
     <ClInclude Include="Math\Matrix\MatrixGenerators.h" />
+    <ClInclude Include="Math\Quaternion\Quaternion.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

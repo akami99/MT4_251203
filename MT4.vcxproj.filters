@@ -23,6 +23,9 @@
     <Filter Include="Math\Matrix">
       <UniqueIdentifier>{bceccd66-c44f-429a-be21-cca14041cf34}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Math\Quaternion">
+      <UniqueIdentifier>{224231b9-57be-45fa-b719-4beaf78fea58}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
@@ -36,6 +39,9 @@
       <Filter>Math\Matrix</Filter>
     </ClCompile>
     <ClCompile Include="DebugRenderer.cpp" />
+    <ClCompile Include="Math\Quaternion\Quaternion.cpp">
+      <Filter>Math\Quaternion</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\KamataEngine\DirectXGame\audio\Audio.h">
@@ -129,5 +135,8 @@
       <Filter>Math\Matrix</Filter>
     </ClInclude>
     <ClInclude Include="DebugRenderer.h" />
+    <ClInclude Include="Math\Quaternion\Quaternion.h">
+      <Filter>Math\Quaternion</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

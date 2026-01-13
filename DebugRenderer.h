@@ -4,6 +4,7 @@
 #define DEBUG_RENDERER_H
 
 #include "Math/MathTypes.h" // Sphere, AABB, Planeなどの構造体定義を含む
+#include "Math/Quaternion/Quaternion.h" // Quaternion型の定義を含む
 #include <cstdint>      // uint32_t for color
 
 // 定数の宣言
@@ -77,5 +78,14 @@ void VectorScreenPrintf(int x, int y, const Vector3& vector, const char* label);
 /// <param name="matrix">表示する4x4行列</param>
 /// <param name="label">名前</param>
 void MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, const char* label);
+
+/// <summary>
+/// Quaternionの数値表示
+/// </summary>
+/// <param name="x">表示位置</param>
+/// <param name="y">表示位置</param>
+/// <param name="quaternion">表示するクオータニオン</param>
+/// <param name="label">名前</param>
+void QuaternionScreenPrintf(int x, int y, const Quaternion &quaternion, const char *label);
 
 #endif // DEBUG_RENDERER_H
