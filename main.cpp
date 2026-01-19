@@ -28,15 +28,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
   char keys[256] = {0};
   char preKeys[256] = {0};
 
-  Quaternion q1 = {2.0f, 3.0f, 4.0f, 1.0f};
-  Quaternion q2 = { 1.0f, 3.0f, 5.0f, 2.0f };
-  Quaternion identity = Quaternion::Identity();
-  Quaternion conj = q1.Conjugate();
-  Quaternion inv = q1.Inverse();
-  Quaternion normal = q1.Normalize();
-  Quaternion mul1 = q1 * q2;
-  Quaternion mul2 = q2 * q1;
-  float norm = q1.Norm();
+  Quaternion rotation = Quaternion::MakeRotateAxisAngle(
+      Normalize(Vector3{1.0f, 0.4f, -0.2f}), 0.45f);
+  Vector3 pointY = {2.1f, -0.9f, 1.3f};
+  Matrix4x4 rotateMatrix = rotation.ToRotateMatrix4x4();
+  Vector3 rotateByQuaternion = rotation.RotateVector(pointY);
+  Vector3 rotateByMatrix = TransformPoint(pointY, rotateMatrix);
 
   // ウィンドウの×ボタンが押されるまでループ
   while (Novice::ProcessMessage() == 0) {
@@ -59,13 +56,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
     /// ↓描画処理ここから
     ///
 
-    QuaternionScreenPrintf(0, 0, identity, ": identity");
-    QuaternionScreenPrintf(0, kRowHeight * 1, conj, ": Conjugate");
-    QuaternionScreenPrintf(0, kRowHeight * 2, inv, ": Inverse");
-    QuaternionScreenPrintf(0, kRowHeight * 3, normal, ": Normalize");
-    QuaternionScreenPrintf(0, kRowHeight * 4, mul1, ": Multiply(q1, q2)");
-    QuaternionScreenPrintf(0, kRowHeight * 5, mul2, ": Multiply(q2, q1)");
-    Novice::ScreenPrintf(0, kRowHeight * 6, "%.02f                       : Norm", norm);
+    QuaternionScreenPrintf(0, 0, rotation, "   : rotation");
+    MatrixScreenPrintf(0, kRowHeight * 1, rotateMatrix, "rotateMatrix");
+    VectorScreenPrintf(0, kRowHeight * 6, rotateByQuaternion, "   : rotateByQuaternion");
+    VectorScreenPrintf(0, kRowHeight * 7, rotateByMatrix, "   : rotateByMatrix");
 
     ///
     /// ↑描画処理ここまで
@@ -141,46 +135,48 @@ Matrix4x4 MakeRotateAxisAngle(const Vector3 &axis, float angle) {
 }
 
 Matrix4x4 DrectionToDirection(const Vector3 &from, const Vector3 &to) {
-    // 2つのベクトルが同じ場合、単位行列を返す
-    if (from.x == to.x && from.y == to.y && from.z == to.z) {
-        return MakeIdentity4x4();
+  // 2つのベクトルが同じ場合、単位行列を返す
+  if (from.x == to.x && from.y == to.y && from.z == to.z) {
+    return MakeIdentity4x4();
+  }
+
+  // 内積で角度を計算
+  float dotProduct = Dot(from, to);
+  float fromLength =
+      std::sqrtf(from.x * from.x + from.y * from.y + from.z * from.z);
+  float toLength = std::sqrtf(to.x * to.x + to.y * to.y + to.z * to.z);
+  float cosAngle = dotProduct / (fromLength * toLength);
+
+  // 正反対のベクトルの場合（内積が-1に近い）
+  if (cosAngle < -0.9999f) {
+    // fromに垂直なベクトルを回転軸として選ぶ
+    Vector3 axis;
+
+    // u_x ≠ 0 || u_y ≠ 0 の場合: n = [u_y, -u_x, 0]
+    if (from.x != 0.0f || from.y != 0.0f) {
+      axis = Vector3{from.y, -from.x, 0.0f};
     }
-
-    // 内積で角度を計算
-    float dotProduct = Dot(from, to);
-    float fromLength = std::sqrtf(from.x * from.x + from.y * from.y + from.z * from.z);
-    float toLength = std::sqrtf(to.x * to.x + to.y * to.y + to.z * to.z);
-    float cosAngle = dotProduct / (fromLength * toLength);
-
-    // 正反対のベクトルの場合（内積が-1に近い）
-    if (cosAngle < -0.9999f) {
-        // fromに垂直なベクトルを回転軸として選ぶ
-        Vector3 axis;
-
-        // u_x ≠ 0 || u_y ≠ 0 の場合: n = [u_y, -u_x, 0]
-        if (from.x != 0.0f || from.y != 0.0f) {
-            axis = Vector3{ from.y, -from.x, 0.0f };
-        }
-        // それ以外 (u_x == 0 && u_y == 0): n = [u_z, 0, -u_x] = [u_z, 0, 0]
-        else {
-            axis = Vector3{ from.z, 0.0f, -from.x };
-        }
-
-        axis = Normalize(axis);
-        return MakeRotateAxisAngle(axis, 3.14159265359f); // π
-    }
-
-    // 通常の場合：回転軸を外積で計算
-    Vector3 axis = Cross(from, to);
-    float axisLength = std::sqrtf(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
-
-    // 外積の長さがほぼ0の場合（平行なベクトル）
-    if (axisLength < 0.0001f) {
-        return MakeIdentity4x4();
+    // それ以外 (u_x == 0 && u_y == 0): n = [u_z, 0, -u_x] = [u_z, 0, 0]
+    else {
+      axis = Vector3{from.z, 0.0f, -from.x};
     }
 
     axis = Normalize(axis);
-    float angle = std::acosf(cosAngle);
+    return MakeRotateAxisAngle(axis, 3.14159265359f); // π
+  }
 
-    return MakeRotateAxisAngle(axis, angle);
+  // 通常の場合：回転軸を外積で計算
+  Vector3 axis = Cross(from, to);
+  float axisLength =
+      std::sqrtf(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
+
+  // 外積の長さがほぼ0の場合（平行なベクトル）
+  if (axisLength < 0.0001f) {
+    return MakeIdentity4x4();
+  }
+
+  axis = Normalize(axis);
+  float angle = std::acosf(cosAngle);
+
+  return MakeRotateAxisAngle(axis, angle);
 }
