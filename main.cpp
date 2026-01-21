@@ -16,7 +16,7 @@ const char kWindowTitle[] = "LE2B_01_アカミネ_レン";
 Matrix4x4 MakeRotateAxisAngle(const Vector3 &axis, float angle);
 
 // ある方向をある方向へ向ける回転行列の作成関数
-Matrix4x4 DrectionToDirection(const Vector3 &from, const Vector3 &to);
+Matrix4x4 DirectionToDirection(const Vector3 &from, const Vector3 &to);
 
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -28,12 +28,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
   char keys[256] = {0};
   char preKeys[256] = {0};
 
-  Quaternion rotation = Quaternion::MakeRotateAxisAngle(
-      Normalize(Vector3{1.0f, 0.4f, -0.2f}), 0.45f);
-  Vector3 pointY = {2.1f, -0.9f, 1.3f};
-  Matrix4x4 rotateMatrix = rotation.ToRotateMatrix4x4();
-  Vector3 rotateByQuaternion = rotation.RotateVector(pointY);
-  Vector3 rotateByMatrix = TransformPoint(pointY, rotateMatrix);
+  Quaternion rotation0 = Quaternion::MakeRotateAxisAngle(
+      Normalize(Vector3{0.71f, 0.71f, 0.0f}), 0.3f);
+  Quaternion rotation1 = Quaternion::MakeRotateAxisAngle(
+      Normalize(Vector3{0.71f, 0.0f, 0.71f}), 3.141592f);
+
+  Quaternion interpolate0 = Quaternion::Slerp(rotation0, rotation1, 0.0f);
+  Quaternion interpolate1 = Quaternion::Slerp(rotation0, rotation1, 0.3f);
+  Quaternion interpolate2 = Quaternion::Slerp(rotation0, rotation1, 0.5f);
+  Quaternion interpolate3 = Quaternion::Slerp(rotation0, rotation1, 0.7f);
+  Quaternion interpolate4 = Quaternion::Slerp(rotation0, rotation1, 1.0f);
 
   // ウィンドウの×ボタンが押されるまでループ
   while (Novice::ProcessMessage() == 0) {
@@ -48,6 +52,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
     /// ↓更新処理ここから
     ///
 
+    interpolate0.Normalize();
+    interpolate1.Normalize();
+    interpolate2.Normalize();
+    interpolate3.Normalize();
+    interpolate4.Normalize();
+
     ///
     /// ↑更新処理ここまで
     ///
@@ -56,10 +66,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
     /// ↓描画処理ここから
     ///
 
-    QuaternionScreenPrintf(0, 0, rotation, "   : rotation");
-    MatrixScreenPrintf(0, kRowHeight * 1, rotateMatrix, "rotateMatrix");
-    VectorScreenPrintf(0, kRowHeight * 6, rotateByQuaternion, "   : rotateByQuaternion");
-    VectorScreenPrintf(0, kRowHeight * 7, rotateByMatrix, "   : rotateByMatrix");
+    QuaternionScreenPrintf(0, 0, interpolate0,
+                           "   : interpolate0, Slerp(q0, q1, 0.0f)");
+    QuaternionScreenPrintf(0, kRowHeight * 1, interpolate1,
+                           "   : interpolate1, Slerp(q0, q1, 0.3f)");
+    QuaternionScreenPrintf(0, kRowHeight * 2, interpolate2,
+                           "   : interpolate2, Slerp(q0, q1, 0.5f)");
+    QuaternionScreenPrintf(0, kRowHeight * 3, interpolate3,
+                           "   : interpolate3, Slerp(q0, q1, 0.7f)");
+    QuaternionScreenPrintf(0, kRowHeight * 4, interpolate4,
+                           "   : interpolate4, Slerp(q0, q1, 1.0f)");
 
     ///
     /// ↑描画処理ここまで
@@ -134,7 +150,7 @@ Matrix4x4 MakeRotateAxisAngle(const Vector3 &axis, float angle) {
   return finalMatrix;
 }
 
-Matrix4x4 DrectionToDirection(const Vector3 &from, const Vector3 &to) {
+Matrix4x4 DirectionToDirection(const Vector3 &from, const Vector3 &to) {
   // 2つのベクトルが同じ場合、単位行列を返す
   if (from.x == to.x && from.y == to.y && from.z == to.z) {
     return MakeIdentity4x4();
